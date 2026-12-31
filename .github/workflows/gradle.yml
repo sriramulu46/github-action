@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Check syntax
-        run: python -m py_compile test.py addition.py
+        run: python -m py_compile test.py addition.py live_clock.py
       - name: Test greeting
         run: |
           output=$(printf 'Ada\n' | python test.py)
