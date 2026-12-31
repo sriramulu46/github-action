@@ -1,7 +1,12 @@
 name: Artifact Upload and Download Example
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
 
 jobs:
   job1:
