@@ -1,4 +1,4 @@
-name: Artifact Upload and Download ee
+name: Artifact Upload and Download new
 
 on:
   push:
