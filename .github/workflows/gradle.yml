@@ -4,9 +4,13 @@ on:
   push:
     branches:
       - main
+    paths:
+      - 'live_clock.py'
   pull_request:
     branches:
       - main
+    paths:
+      - 'live_clock.py'
 
 jobs:
   job1:
