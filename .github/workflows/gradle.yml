@@ -6,11 +6,13 @@ on:
       - main
     paths:
       - 'live_clock.py'
+      - '.github/workflows/gradle.yml'
   pull_request:
     branches:
       - main
     paths:
       - 'live_clock.py'
+      - '.github/workflows/gradle.yml'
 
 jobs:
   job1:
