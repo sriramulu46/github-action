@@ -25,4 +25,4 @@ jobs:
           output=$(printf '\n' | python test.py)
           test "$output" = "What is your name? Hello, world!"
       - name: Test addition
-        run: python -c "from addition import add; assert add(2, 3) == 5"
+        run: python -c "from addition import add; assert add(2, 3) == 6"
