@@ -14,7 +14,23 @@ jobs:
           python-version: "3.12"
       - name: Run Python smoke check
         run: python live_clock.py --once
+      - name: Check staging secrets
+        id: staging
+        env:
+          STAGING_SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          STAGING_KNOWN_HOSTS: ${{ secrets.STAGING_KNOWN_HOSTS }}
+          STAGING_HOST: ${{ secrets.STAGING_HOST }}
+          STAGING_USER: ${{ secrets.STAGING_USER }}
+        run: |
+          if [ -n "$STAGING_SSH_KEY" ] && [ -n "$STAGING_KNOWN_HOSTS" ] && \
+             [ -n "$STAGING_HOST" ] && [ -n "$STAGING_USER" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "Staging deployment skipped because one or more required secrets are missing."
+          fi
       - name: Configure SSH
+        if: ${{ steps.staging.outputs.configured == 'true' }}
         env:
           STAGING_SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
           STAGING_KNOWN_HOSTS: ${{ secrets.STAGING_KNOWN_HOSTS }}
@@ -26,6 +42,7 @@ jobs:
           printf '%s\n' "$STAGING_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
       - name: Deploy
+        if: ${{ steps.staging.outputs.configured == 'true' }}
         env:
           STAGING_HOST: ${{ secrets.STAGING_HOST }}
           STAGING_USER: ${{ secrets.STAGING_USER }}
