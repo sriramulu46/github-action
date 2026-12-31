@@ -1,4 +1,4 @@
-name: Artifact Upload and Download new
+name: Artifact Upload and Download Example
 
 on:
   push:
@@ -36,5 +36,5 @@ jobs:
         with:
           name: datafile
 
-      - name: Show file contentnnnn
+      - name: Show file content
         run: cat data.txt
