@@ -6,10 +6,31 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - run: npm install && npm run build
-      - name: Deploy
-        run: |
-          ssh user@staging "cd /app && git pull && pm2 restart app"
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Python smoke check
+        run: python live_clock.py --once
+      - name: Configure SSH
         env:
-          SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          STAGING_SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          STAGING_KNOWN_HOSTS: ${{ secrets.STAGING_KNOWN_HOSTS }}
+        run: |
+          test -n "$STAGING_SSH_KEY" || { echo "STAGING_SSH_KEY is not configured" >&2; exit 1; }
+          test -n "$STAGING_KNOWN_HOSTS" || { echo "STAGING_KNOWN_HOSTS is not configured" >&2; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$STAGING_SSH_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$STAGING_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+      - name: Deploy
+        env:
+          STAGING_HOST: ${{ secrets.STAGING_HOST }}
+          STAGING_USER: ${{ secrets.STAGING_USER }}
+        run: |
+          test -n "$STAGING_HOST" || { echo "STAGING_HOST is not configured" >&2; exit 1; }
+          test -n "$STAGING_USER" || { echo "STAGING_USER is not configured" >&2; exit 1; }
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes "$STAGING_USER@$STAGING_HOST" \
+            'cd /app && git pull && pm2 restart app'
