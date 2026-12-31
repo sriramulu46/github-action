@@ -1,4 +1,4 @@
-name: Artifact Upload and Download Example
+name: Artifact Upload and Download Exampl
 
 on:
   push:
