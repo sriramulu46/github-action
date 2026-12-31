@@ -17,10 +17,12 @@ jobs:
         with:
           python-version: "3.12"
       - name: Check syntax
-        run: python -m py_compile test.py
+        run: python -m py_compile test.py addition.py
       - name: Test greeting
         run: |
           output=$(printf 'Ada\n' | python test.py)
           test "$output" = "What is your name? Hello, Ada!"
           output=$(printf '\n' | python test.py)
           test "$output" = "What is your name? Hello, world!"
+      - name: Test addition
+        run: python -c "from addition import add; assert add(2, 3) == 5"
